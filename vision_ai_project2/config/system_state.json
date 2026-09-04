@@ -1,0 +1,7 @@
+{
+    "flow_active": true,
+    "spatial_active": false,
+    "temporal_active": false,
+    "kinetic_active": false,
+    "alerts_active": true
+}

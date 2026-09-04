@@ -1,0 +1,14 @@
+# Python Environment
+venv/
+__pycache__/
+*.pyc
+
+# Machine Learning Weights & Large Data
+weights/
+*.pt
+training_archive/
+*.mp4
+
+# OS Files
+.DS_Store
+Thumbs.db

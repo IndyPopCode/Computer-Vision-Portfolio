@@ -1,0 +1,33 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+venv/
+env/
+ENV/
+
+# YOLO & Machine Learning Weights
+*.pt
+*.onnx
+*.engine
+*.weights
+runs/
+
+# Logs, Videos, and Media Output
+logs/
+*.mp4
+*.avi
+*.mov
+# Note: optional images
+
+# Azure & Security Credentials
+.env
+credentials.json
+secret/
+
+# IDE & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

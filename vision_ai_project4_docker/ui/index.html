@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>VisionAI Command Center</title>
+    <style>
+        body { background-color: #0d1117; color: #c9d1d9; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; }
+        .header { border-bottom: 1px solid #30363d; padding-bottom: 15px; margin-bottom: 25px; }
+        .header h1 { color: #58a6ff; margin: 0; font-weight: 400; font-size: 24px; letter-spacing: 1px; }
+        
+        .dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 20px; max-width: 1200px; margin: 0 auto; }
+        
+        .metrics-row { display: flex; gap: 15px; justify-content: space-between; margin-bottom: 10px; }
+        .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 15px; flex: 1; text-align: center; }
+        .card h3 { margin: 0; font-size: 12px; color: #8b949e; text-transform: uppercase; letter-spacing: 1px; }
+        .card p { margin: 10px 0 0 0; font-size: 28px; font-weight: bold; color: #f0f6fc; }
+        
+        .video-box { background: #161b22; padding: 12px; border-radius: 12px; border: 1px solid #30363d; text-align: center; }
+        img { border-radius: 6px; width: 100%; max-width: 640px; height: auto; }
+        
+        .alert-active { border-color: #f85149 !important; background: rgba(248, 81, 73, 0.05); }
+        .alert-text { color: #f85149 !important; }
+    </style>
+    <script>
+        // Periodic network poll to fetch analytics data without reloading the page
+        async function updateMetrics() {
+            try {
+                const response = await fetch('/api/metrics');
+                const data = await response.json();
+                
+                document.getElementById('val-people').innerText = data.total_people;
+                document.getElementById('val-compliant').innerText = data.compliant_workers;
+                document.getElementById('val-violations').innerText = data.violations;
+                document.getElementById('val-rate').innerText = data.compliance_rate;
+                
+                // Trigger visual alarm border if violations exist
+                const violationCard = document.getElementById('card-violations');
+                if(data.violations > 0) {
+                    violationCard.classList.add('alert-active');
+                    document.getElementById('val-violations').classList.add('alert-text');
+                } else {
+                    violationCard.classList.remove('alert-active');
+                    document.getElementById('val-violations').classList.remove('alert-text');
+                }
+            } catch (error) {
+                console.error("Metrics sync error:", error);
+            }
+        }
+        setInterval(updateMetrics, 500); // Refresh data cards every 500ms
+    </script>
+</head>
+<body>
+    <div class="header">
+        <h1>🛡️ VISION-AI : PPE COMPLIANCE COMMAND CENTER</h1>
+    </div>
+    
+    <div class="dashboard-grid">
+        <div class="metrics-row">
+            <div class="card"><h3>Total On-Site</h3><p id="val-people">0</p></div>
+            <div class="card"><h3>Compliant</h3><p id="val-compliant" style="color: #3fb950;">0</p></div>
+            <div class="card" id="card-violations"><h3>Violations</h3><p id="val-violations">0</p></div>
+            <div class="card"><h3>Safety Rating</h3><p id="val-rate" style="color: #58a6ff;">100%</p></div>
+        </div>
+        
+        <div class="video-box">
+            <img src="/video_feed" alt="Live Feed Processing">
+        </div>
+    </div>
+</body>
+</html>

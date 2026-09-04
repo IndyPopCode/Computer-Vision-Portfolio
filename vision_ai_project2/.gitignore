@@ -1,0 +1,15 @@
+# Prerequisites
+*.pyc
+__pycache__/
+
+# Environments
+venv/
+env/
+
+# Project Specific
+models/*.pt
+logs/*.csv
+data/
+
+# OS Generated
+.DS_Store
