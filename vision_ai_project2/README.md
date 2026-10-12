@@ -4,7 +4,7 @@ This is my personal project, built to demonstrate a complete real-time video ana
 
 ## Project Summary
 
-VisionAI processes live camera feeds and routes detected people through specialized analytics modules:
+This system processes live camera feeds and routes detected people through specialized analytics modules:
 - **Flow**: counts people crossing a virtual tripwire.
 - **Spatial**: monitors occupancy inside a defined zone.
 - **Temporal**: measures wait time for queue-like behavior.
@@ -82,14 +82,6 @@ capture, inference, analytics, and alerts.
    ```bash
    streamlit run src/ui/dashboard.py
    ```
-
-## Design notes
-
-- The project uses a real hardware abstraction layer, not a single hardcoded
-  demo camera stream.
-- It separates capture, inference, analytics, alerting, and UI layers cleanly.
-- The code focuses on runtime behavior and system design, not only visual polish.
-
 ## Project structure
 
 - `main.py`
