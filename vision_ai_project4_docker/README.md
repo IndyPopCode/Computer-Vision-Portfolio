@@ -1,77 +1,124 @@
-# Vision AI Portfolio Project (Creator's Overview)
+# VisionAI Project 4
 
-This repository contains a small end-to-end Vision AI portfolio project I built to detect personal protective equipment (PPE) and safety violations on construction-like imagery. It includes data organization, model weights, an API server, minimal UI, and Docker support so you can run the whole system locally.
+## Overview
 
-## High-level goals (from the creator)
-- Build a lightweight, reproducible object-detection demo for PPE detection.
-- Provide a simple API and tiny web UI for inference and exploration.
-- Include training artifacts and instructions so results are repeatable.
+This project is a Docker-ready computer vision safety monitoring system built to detect personal protective equipment (PPE) compliance in real time. It combines a FastAPI backend, a lightweight YOLO-based detector, and a browser-based dashboard to surface safety violations in industrial environments. The repository is designed as a clean, reproducible portfolio project that can be run locally or inside a container.
 
-## What's in this repo
-- `main.py` — top-level entrypoint (development/testing). 
-- `config.py` — runtime and configuration values.
-- `api/` — the Flask/FastAPI-style server code (server.py).
-- `core/` — core logic: `detector.py` (inference), `analytics.py` (evaluation/analytics).
-- `weights/` — trained model files; `best.pt` is the default detector checkpoint used by the app.
-- `training_archive/` — dataset splits, alternate weights, and past training runs.
-- `data/` — helper script to fetch or organize datasets (`download_data.py`).
-- `ui/` — a minimal `index.html` that demonstrates inference results.
-- `Dockerfile` — container image for running the app.
-- `requirements.txt` — Python dependencies used for development and the container.
-- `logs/` — runtime logs and `safety_log.csv` with recorded detections/violations.
+The system includes model weights, runtime configuration, a minimal web interface, and supporting files for development, testing, and experimentation.
 
-## Quickstart — run locally (recommended)
-Prerequisites: Python 3.9+ and `pip` or Docker (either option works).
+## System components overview
 
-1) Using Docker (fastest, isolated):
+- A FastAPI server in `api/server.py` to host the dashboard and provide live video and metrics endpoints.
+- A YOLO-based detection pipeline in `core/detector.py` that loads the model checkpoint, reads frames from a camera, and overlays predictions.
+- A safety analytics layer in `core/analytics.py` that evaluates compliance and tracks detected violations.
+- A browser dashboard in `ui/index.html` that displays the live feed and current safety metrics.
+- Configuration in `config.py` for model path, confidence thresholds, and server settings.
+- Docker packaging in `Dockerfile` so the app can run in a clean, portable environment.
+- Dependency management in `requirements.txt` for consistent local and container-based execution.
+
+## How It Works
+
+1. **Startup**
+   - Run the app with `python main.py`.
+   - `main.py` starts Uvicorn and loads `api.server:app`.
+
+2. **Web Interface**
+   - The root route `/` serves the dashboard HTML from `ui/index.html`.
+   - The dashboard shows the live camera feed and the current compliance metrics.
+
+3. **Live Video Feed**
+   - `core/detector.py` opens the default webcam with OpenCV.
+   - Each frame is passed through the YOLO model loaded from `weights/best.pt`.
+   - Detected objects are annotated directly on the frame before being streamed back to the browser.
+
+4. **Safety Analytics**
+   - The analytics layer inspects detected classes such as `person`, `helmet`, and `vest`.
+   - It calculates:
+     - total workers detected
+     - compliant workers
+     - violations
+     - compliance rate
+   - Violation evidence can be saved under `logs/violations/` and appended to `logs/safety_log.csv` when enabled.
+
+5. **Docker Deployment**
+   - The `Dockerfile` packages the application and dependencies into a reproducible runtime environment.
+   - The container exposes the application on port `8000`, matching the default configuration in `config.py`.
+
+## Project Structure
+
+- `main.py` - Application entrypoint. Starts the Uvicorn web server.
+- `api/server.py` - FastAPI routes for the dashboard, video stream, and metrics.
+- `core/detector.py` - Video capture and YOLO inference logic.
+- `core/analytics.py` - PPE compliance logic and analytics processing.
+- `config.py` - Application configuration values.
+- `ui/index.html` - Browser dashboard for live monitoring.
+- `weights/best.pt` - Default YOLO checkpoint used for detection.
+- `weights/` - Additional weight files and model artifacts.
+- `training_archive/` - Dataset and training resources.
+- `data/` - Data preparation and organization utilities.
+- `logs/` - Runtime logs, violation artifacts, and CSV outputs.
+- `Dockerfile` - Container definition for deployment.
+- `requirements.txt` - Python package dependencies.
+
+## Requirements
+
+The project depends on the following packages (from `requirements.txt`):
+
+- `fastapi`
+- `uvicorn`
+- `ultralytics`
+- `opencv-python`
+- `numpy`
+- `pydantic`
+- `python-multipart`
+- additional package support required by the inference and web runtime
+
+## Running the Project
+
+1. Activate your Python environment.
+2. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Run the app:
+   ```bash
+   python main.py
+   ```
+4. Open the browser at `http://127.0.0.1:8000`.
+
+### Docker version
 
 ```powershell
 docker build -t vision-ai-app .
 docker run -p 8000:8000 vision-ai-app
 ```
 
-The container exposes the API/UI on port `8000` of your host. Point a browser to `http://localhost:8000` to open the UI.
+Then open the app in the browser at `http://localhost:8000`.
 
-2) Run locally with Python (dev):
+## What You See in the UI
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python main.py
-```
+- Live annotated camera feed.
+- Total workers detected.
+- Compliant worker count.
+- Violation count.
+- Safety compliance rate.
 
-`main.py` will start the same API server as the Docker image; check `api/server.py` for the endpoint list and options.
+The system is designed to highlight compliance gaps quickly so that PPE violations can be reviewed and traced in real time.
 
-## API & Usage
-- The API server lives in `api/server.py`. Primary endpoints include:
-  - `/predict` — POST an image and receive detection results (bounding boxes, classes, scores).
-  - `/health` — simple readiness/health check.
+## Notes
 
-Usage example (curl):
+- The detector uses the default webcam via `cv2.VideoCapture(0)`.
+- The model path is defined in `config.py` and can be updated to a different compatible YOLO checkpoint.
+- The project focuses on PPE detection and safety compliance, but the architecture is flexible enough to support broader industrial monitoring tasks.
+- Docker support makes the system easy to run in a clean environment without local dependency conflicts.
 
-```bash
-curl -X POST "http://localhost:8000/predict" -F "image=@/path/to/image.jpg"
-```
+## Future Improvements and features that can be added
 
-The server returns JSON with detected classes, bounding boxes (xyxy), and confidence scores.
-
-## Models, weights, and training
-- I trained models and stored outputs under `training_archive/` and `weights/`. The repo includes `yolov8n.pt` and `yolo26n.pt` artifacts for reference and reproducibility.
-- `weights/best.pt` is referenced by default by the inference code in `core/detector.py`.
-- If you want to re-train, organize your dataset in YOLO format and use the training scripts or your preferred training loop. See `training_archive/Construction-Safety-1/data.yaml` for labels and dataset structure.
-
-## Data
-- Example dataset structure (part of `training_archive/Construction-Safety-1`):
-  - `train/`, `valid/`, `test/` with `images/` and `labels/` (YOLO text labels).
-- `data/download_data.py` contains helper logic to fetch or organize datasets; adapt it for your own dataset sources.
-
-## Logs and safety tracking
-- Runtime detections are appended to `logs/safety_log.csv`. Use `logs/violations/` to store per-run artifacts.
-
-## Development notes & recommended edits (from the creator)
-- Evaluate `core/analytics.py` for scripts used to compute precision/recall and detection summaries.
-- `core/detector.py` is intentionally simple: it loads the checkpoint at `weights/best.pt` and performs inference with a small post-processing pipeline. If you swap models, update `config.py` or pass a runtime override.
+- Add support for multiple camera sources.
+- Improve class handling for vests, gloves, and safety glasses.
+- Add historical charts for compliance trends over time.
+- Expand the UI to support image upload and file-based inference.
+- Add configuration controls for thresholds, model selection, and alerting behavior.
 
 ## Troubleshooting
 - If Docker container immediately exits, run it interactively to see logs: `docker run --rm -it -p 8000:8000 vision-ai-app`.
@@ -80,15 +127,3 @@ The server returns JSON with detected classes, bounding boxes (xyxy), and confid
 ## Tests and validation
 - There are no automated tests included. To validate locally, run inference on a few `training_archive/.../test/images` samples and inspect responses from `/predict`.
 
-## Next steps and ideas
-- Add unit/integration tests for the API and detector pipeline.
-- Add a simple demo notebook that runs a few images through the model and visualizes boxes.
-- Expand the UI to allow file upload and live camera feed.
-
----
-
-If you'd like, I can also:
-- Add a small demo notebook that runs inference on `training_archive/.../test` images.
-- Add a `README` section with `docker-compose` for multi-service setups.
-
-Created by: (You) — the project author. If you want me to personalize the tone or add your name, date, or contact info, tell me and I'll update the file.

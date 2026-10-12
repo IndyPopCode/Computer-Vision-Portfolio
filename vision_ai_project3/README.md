@@ -2,11 +2,11 @@
 
 ## Overview
 
-This project is a CV AI safety monitoring system built to detect personal protective equipment (PPE) compliance on a live video stream. It uses a YOLO object detection model to identify workers and helmets, then analyzes the results to determine safety compliance and log violations.
+This project is a Computer Vision AI safety monitoring system built to detect personal protective equipment (PPE) compliance on a live video stream. It uses a YOLO object detection model to identify workers and helmets, then analyzes the results to determine safety compliance and log violations.
 
 The system consists of a FastAPI backend, a browser-based dashboard UI, and a real-time analytics engine that records violation evidence and metrics.
 
-## What We Created
+## System components overview
 
 - A FastAPI server to host the dashboard and provide live video streaming.
 - A YOLO-based detector in `core/detector.py` that reads from a connected camera, runs inference on each frame, and overlays predicted bounding boxes.
@@ -101,7 +101,7 @@ When a worker is detected without a helmet, the UI highlights the violation coun
 - The system currently focuses on helmet compliance, but can be extended for other PPE classes such as vests.
 - Violation evidence is saved automatically under `logs/violations/` and logged to `logs/safety_log.csv`.
 
-## Future Improvements
+## Future Improvements and features that can be added
 
 - Add support for multiple camera sources.
 - Improve class handling for vests, gloves, and safety glasses.
