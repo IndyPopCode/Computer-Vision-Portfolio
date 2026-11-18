@@ -2,7 +2,7 @@
 venv/
 __pycache__/
 *.pyc
-
+logs
 # Machine Learning Weights & Large Data
 weights/
 *.pt

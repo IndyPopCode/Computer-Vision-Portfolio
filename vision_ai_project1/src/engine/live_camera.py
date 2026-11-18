@@ -8,6 +8,11 @@ analytical modules: Flow, Spatial, Temporal, and Kinetic.
 
 It utilizes an Inter-Process Communication (IPC) JSON file to 
 dynamically toggle modules on/off based on dashboard commands.
+Set-ExecutionPolicy -ExecutionPolicy Unrestricted -Scope Process
+
+Activate the virtual environment in PowerShell with:
+.\.venv\Scripts\Activate.ps1
+
 """
 
 import cv2
