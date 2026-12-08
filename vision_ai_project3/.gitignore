@@ -2,12 +2,12 @@
 venv/
 __pycache__/
 *.pyc
-logs
+logs/
 # Machine Learning Weights & Large Data
 weights/
 *.pt
 training_archive/
-
+safety_log.csv/
 # OS Files
 .DS_Store
 Thumbs.db
